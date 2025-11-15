@@ -56,9 +56,16 @@ class RAGAgent:
         self.llm = ChatOpenAI(**llm_kwargs)
 
         # Retriever 초기화
-        self.retriever = self.vectorstore_manager.get_retriever(
+        self.base_retriever = self.vectorstore_manager.get_retriever(
             search_type=self.search_type,
             search_kwargs=self.search_kwargs
+        )
+
+        # 쿼리 변환 LLM (multi-query용)
+        self.query_transformer_llm = ChatOpenAI(
+            model=self.model_name,
+            temperature=0.0,  # 쿼리 변환은 deterministic하게
+            base_url=Config.OPENAI_BASE_URL if Config.OPENAI_BASE_URL else None
         )
 
         # RAG 체인 구성
@@ -70,9 +77,75 @@ class RAGAgent:
             f"  - 온도: {self.temperature}\n"
             f"  - 검색 타입: {self.search_type}\n"
             f"  - 검색 파라미터: {self.search_kwargs}\n"
-            f"  - 메모리 사용: {self.use_memory}",
+            f"  - 메모리 사용: {self.use_memory}\n"
+            f"  - Multi-query 검색: 활성화",
             "green"
         )
+
+    def _generate_alternative_queries(self, question: str) -> List[str]:
+        """
+        원래 질문을 다양한 형태로 변환
+
+        Note: LangChain 1.0+에는 MultiQueryRetriever가 제거되어 직접 구현.
+        한글 쿼리의 낮은 임베딩 품질 문제를 해결하기 위해
+        영어 번역, 학술적 변형, 키워드 확장 쿼리를 생성.
+
+        Args:
+            question: 원래 질문
+
+        Returns:
+            List[str]: 변환된 질문 리스트 (원래 질문 포함)
+        """
+        prompt = f"""You are an AI assistant helping to generate alternative search queries.
+Given a user question, generate 3 different versions of the question to retrieve relevant documents.
+The variations should include:
+1. The original question translated to English if it's not in English
+2. A more formal/academic version
+3. A version with expanded keywords
+
+Original question: {question}
+
+Generate 3 alternative queries (one per line):"""
+
+        try:
+            response = self.query_transformer_llm.invoke(prompt)
+            alternative_queries = [q.strip() for q in response.content.strip().split('\n') if q.strip()]
+
+            # 원래 질문도 포함
+            all_queries = [question] + alternative_queries[:3]  # 최대 4개 쿼리
+
+            return all_queries
+        except Exception as e:
+            print_colored(f"쿼리 변환 실패, 원래 쿼리만 사용: {e}", "yellow")
+            return [question]
+
+    def _multi_query_retrieve(self, question: str) -> List[Document]:
+        """
+        Multi-query retrieval: 여러 쿼리로 검색 후 결과 통합
+
+        Args:
+            question: 사용자 질문
+
+        Returns:
+            List[Document]: 검색된 문서 (중복 제거됨)
+        """
+        # 대체 쿼리 생성
+        queries = self._generate_alternative_queries(question)
+
+        # 각 쿼리로 검색
+        all_docs = []
+        seen_contents = set()
+
+        for query in queries:
+            docs = self.base_retriever.invoke(query)
+            for doc in docs:
+                # 중복 제거 (내용 기반)
+                content_hash = hash(doc.page_content[:100])  # 처음 100자로 중복 체크
+                if content_hash not in seen_contents:
+                    seen_contents.add(content_hash)
+                    all_docs.append(doc)
+
+        return all_docs
 
     def _setup_chain(self):
         """RAG 체인 설정"""
@@ -99,10 +172,10 @@ class RAGAgent:
                 for doc in docs
             )
 
-        # 체인 구성
+        # 체인 구성 (multi-query retrieval 사용)
         self.chain = (
             {
-                "context": self.retriever | format_docs,
+                "context": lambda q: format_docs(self._multi_query_retrieve(q)),
                 "question": RunnablePassthrough(),
                 "chat_history": lambda _: self.chat_history if self.use_memory else [],
             }
@@ -129,8 +202,8 @@ class RAGAgent:
             str: 답변
         """
         try:
-            # 관련 문서 검색
-            retrieved_docs = self.retriever.invoke(question)
+            # 관련 문서 검색 (multi-query)
+            retrieved_docs = self._multi_query_retrieve(question)
 
             # 컨텍스트 출력
             if show_context and retrieved_docs:
@@ -178,8 +251,8 @@ class RAGAgent:
             str: 답변 청크
         """
         try:
-            # 관련 문서 검색
-            retrieved_docs = self.retriever.invoke(question)
+            # 관련 문서 검색 (multi-query)
+            retrieved_docs = self._multi_query_retrieve(question)
 
             # 컨텍스트 출력
             if show_context and retrieved_docs:
@@ -220,7 +293,7 @@ class RAGAgent:
         Returns:
             List[Document]: 검색된 문서 리스트
         """
-        return self.retriever.invoke(query)
+        return self._multi_query_retrieve(query)
 
     def clear_history(self):
         """대화 히스토리 초기화"""
@@ -278,7 +351,7 @@ class RAGAgent:
             self.search_kwargs = search_kwargs
 
         # Retriever 재생성
-        self.retriever = self.vectorstore_manager.get_retriever(
+        self.base_retriever = self.vectorstore_manager.get_retriever(
             search_type=self.search_type,
             search_kwargs=self.search_kwargs
         )

@@ -3,7 +3,9 @@
     "allow": [
       "Bash(dir:*)",
       "Bash(python test_setup.py:*)",
-      "Bash(python test_loader.py:*)"
+      "Bash(python test_loader.py:*)",
+      "Bash(.venv/Scripts/python.exe:*)",
+      "Bash(uv pip list:*)"
     ],
     "deny": [],
     "ask": []

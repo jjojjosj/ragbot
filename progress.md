@@ -269,6 +269,19 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - 에러 핸들링 및 예외 처리
   - 통계 추적 (세션 정보, 질문/검색 횟수)
   - **마크다운 및 PDF 문서 통합 로딩** (수정됨)
+- [x] Multi-Query Retrieval 구현 ✨ (신규)
+  - **문제 발견**: PDF 파일(13MB, 577청크)이 마크다운(8KB, 6청크)을 압도
+  - **근본 원인**: nomic-embed-text 모델의 한글 임베딩 품질 문제
+    - 한글 쿼리 "RAG가 뭐야?" → PDF만 검색
+    - 영어 쿼리 "What is Retrieval-Augmented Generation" → 마크다운 검색 성공
+  - **해결 방안**: 커스텀 Multi-Query Retrieval 구현
+    - LangChain 1.0.7에는 MultiQueryRetriever가 제거되어 직접 구현
+    - LLM 기반 자동 쿼리 변환 (한글→영어, 학술적 변형, 키워드 확장)
+    - 여러 쿼리로 검색 후 결과 통합 (중복 제거)
+  - `_generate_alternative_queries()` 메서드 추가 (쿼리 변환)
+  - `_multi_query_retrieve()` 메서드 추가 (통합 검색)
+  - TOP_K_RESULTS 기본값 3→10 증가 (.env 설정)
+  - **검증 완료**: "RAG란 무엇인가요?" 질문이 마크다운 파일(sample2.md) 검색 성공!
 - [x] 사용자 경험 개선
   - 색상 출력 (colorama 활용)
   - 이모지 지원 (UTF-8 인코딩)
@@ -284,8 +297,11 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 **산출물**:
 - `main.py` - 메인 실행 파일 (493줄)
+- `src/agent.py` - Multi-Query Retrieval 추가 (약 350줄)
 - `test_main_manual.py` - 수동 테스트 스크립트
+- `test_k_value.py` - k 값 테스트 및 쿼리 언어별 검증
 - `src/utils.py` - print_colored 함수 end 파라미터 추가
+- `.env` - TOP_K_RESULTS=10 설정
 
 **테스트 결과**:
 - ✅ RAGBotApp 초기화 성공
@@ -294,6 +310,10 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - ✅ 질의응답 기능 정상 작동
 - ✅ 대화 메모리 정상 작동
 - ✅ 마크다운 및 PDF 문서 자동 로드 성공 (통합)
+- ✅ Multi-Query Retrieval 작동 확인
+  - 한글 쿼리 "RAG란 무엇인가요?" → 마크다운 문서(sample2.md) 검색 성공
+  - PDF와 마크다운 혼합 검색 결과 제공
+  - 정확한 RAG 설명 답변 생성
 
 **주요 기능**:
 - `/help` - 도움말 표시
@@ -316,17 +336,65 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - 두 가지 문서 타입을 자동으로 로드하고 병합
   - 각 문서 타입별 로딩 상태 표시
   - 전체 문서 수 표시로 사용자 피드백 개선
+- **Multi-Query Retrieval로 검색 품질 향상** (신규)
+  - 한글 임베딩 품질 문제 해결
+  - 다양한 쿼리 변형으로 검색 커버리지 확대
+  - LangChain 1.0.7 환경에 맞춘 커스텀 구현
 
 ---
 
-### Phase 7: 고도화 및 최적화 (예정)
-**목표**: 성능 최적화 및 추가 기능 구현
+### Phase 7: 고도화 및 최적화 (진행 중)
+**목표**: 테스트 확장, 문서화 및 성능 최적화
+
+**완료된 작업**:
+- [x] Multi-Query Retrieval 테스트 코드 작성 ✅
+  - `tests/test_multi_query.py` 구현 (236줄)
+  - TestMultiQueryRetrieval 클래스 (7개 테스트)
+    - 한글→영어 쿼리 변환 테스트
+    - 에러 핸들링 테스트
+    - 문서 검색 및 중복 제거 테스트
+    - 다국어 쿼리 혼합 테스트
+    - Multi-query 사용 검증 테스트
+    - Query transformer LLM temperature 테스트
+  - TestMultiQueryIntegration 클래스 (2개 테스트)
+    - 한글 질문 통합 테스트 (slow)
+    - 검색 품질 개선 검증 테스트
+  - TestMultiQueryConfiguration 클래스 (2개 테스트)
+    - Agent 초기화 테스트
+    - 대체 쿼리 최대 개수 제한 테스트
+  - Pydantic 모델 mocking 이슈 해결
+  - ✅ **10개 non-slow 테스트 통과** (100%)
+  - 전체 프로젝트 테스트: **87개 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query)
+
+- [x] README.md 문서화 완료 ✅
+  - 전체 문서 재작성 (318줄)
+  - 프로젝트 개요 및 주요 기능 설명
+  - Multi-Query Retrieval 상세 설명 추가
+    - 문제 배경 (한글 임베딩 품질 문제)
+    - 해결 방안 (LLM 기반 쿼리 변환)
+    - 효과 검증 결과
+  - 시스템 아키텍처 다이어그램
+  - CLI 명령어 가이드 (9개 명령어)
+  - 설치 방법 (uv 패키지 매니저 사용)
+  - 사용 방법 및 예시
+  - 기술 스택 상세 설명
+  - 테스트 현황 (87개 테스트)
+  - 문제 해결 FAQ 섹션
+  - 참고 자료 링크
 
 **작업 예정**:
+- [ ] main.py 테스트 코드 작성
+  - RAGBotApp 클래스 테스트
+  - CLI 명령어 처리 테스트
+  - 통합 시나리오 테스트
+- [ ] API 문서 작성
+  - 각 모듈별 docstring 완성도 검토
+  - 아키텍처 다이어그램 추가
+  - 사용 예시 확장
 - [ ] 성능 최적화
-  - 캐싱 메커니즘
-  - 배치 처리
-  - 비동기 처리 (선택)
+  - 캐싱 메커니즘 구현
+  - 배치 처리 개선
+  - 비동기 처리 검토 (선택)
 - [ ] 추가 기능
   - 문서 업데이트/삭제 기능
   - 다양한 파일 형식 지원 확장
@@ -334,18 +402,18 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - [ ] 로깅 및 모니터링
   - 상세 로그 기록
   - 사용 통계 추적
-- [ ] 테스트 코드 작성
-  - 단위 테스트 (pytest)
-  - 통합 테스트
-  - 코드 커버리지 측정
-- [ ] 문서화
-  - API 문서
-  - 아키텍처 다이어그램
-  - 사용 예시
+- [ ] 코드 커버리지 측정
+  - pytest-cov 통합
+  - 커버리지 리포트 생성
 
-**예상 산출물**:
-- `tests/` - 전체 테스트 스위트
-- `docs/` - 상세 문서
+**완료된 산출물**:
+- `tests/test_multi_query.py` - Multi-Query Retrieval 테스트 (11개 테스트)
+- `README.md` - 완전한 사용자 가이드 및 프로젝트 문서
+- 전체 테스트 통과율: **87개 테스트 100% 통과**
+
+**예정된 산출물**:
+- `tests/test_main.py` - 메인 애플리케이션 테스트
+- `docs/` - 상세 API 문서
 - 성능 벤치마크 리포트
 
 ---
@@ -376,7 +444,7 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ## 현재 상태
 
-**진행률**: Phase 6 완료 (약 86%)
+**진행률**: Phase 7 진행 중 (약 90%)
 
 **완료된 Phase**:
 - ✅ Phase 1: 기본 인프라 구축
@@ -385,21 +453,27 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - ✅ Phase 4: MMR 검색 구현
 - ✅ Phase 5: RAG 에이전트 구현
 - ✅ Phase 6: 메인 애플리케이션 구현
+- 🔄 Phase 7: 고도화 및 최적화 (진행 중)
+  - ✅ Multi-Query Retrieval 테스트 완료
+  - ✅ README.md 문서화 완료
+  - ⏳ main.py 테스트 코드 작성 예정
+  - ⏳ API 문서 작성 예정
 
 **다음 작업**:
-1. Phase 7 시작: 고도화 및 최적화
-2. 성능 최적화 (캐싱, 배치 처리)
-3. 추가 기능 구현 (문서 업데이트/삭제, 다양한 파일 형식 지원)
-4. 테스트 코드 확장 및 문서화
+1. main.py 테스트 코드 작성
+2. API 문서 및 docstring 완성
+3. 성능 최적화 (캐싱, 배치 처리)
+4. 코드 커버리지 측정
 
 **참고 사항**:
 - 문서 로딩 및 청킹 시스템 구축 완료
 - 마크다운 파일 로더 정상 작동 확인
 - 텍스트 분할 및 메타데이터 보존 검증 완료
 - **pytest 기반 테스트 구조로 전환 완료**
-  - ✅ **76개 non-slow 테스트 통과** (13개 Config + 21개 DocumentLoader + 30개 VectorStore + 13개 Agent)
+  - ✅ **87개 non-slow 테스트 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query)
   - 단위/통합 테스트 마커로 분류
   - fixture 활용한 재사용 가능한 테스트 구조
+  - Pydantic 모델 mocking 이슈 해결
 - Windows 인코딩 문제 해결 완료
 - 로컬 LLM (Ollama) 연동 완료
   - Ollama Embeddings 지원 (nomic-embed-text)
@@ -407,6 +481,8 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - 자동 임베딩 모델 감지
 - MMR 검색 기능 추가 (관련성과 다양성 균형)
 - RAG 에이전트 구현 완료 (질문 답변, 스트리밍, 메모리 관리)
+- **Multi-Query Retrieval 구현 완료** (한글 임베딩 품질 문제 해결)
+- **문서화 완료** (README.md 전체 재작성)
 - 가상환경 (.venv) 사용 확인됨
 
 ---
@@ -434,7 +510,8 @@ ragbot/
 │   ├── test_config.py       # ✅ Config 모듈 테스트 (13개)
 │   ├── test_document_loader.py  # ✅ DocumentLoader 테스트 (21개)
 │   ├── test_vectorstore.py  # ✅ VectorStore 테스트 (30개, MMR 포함)
-│   ├── test_agent.py        # ✅ RAGAgent 테스트 (22개)
+│   ├── test_agent.py        # ✅ RAGAgent 테스트 (13개 non-slow)
+│   ├── test_multi_query.py  # ✅ Multi-Query Retrieval 테스트 (10개 non-slow)
 │   ├── legacy_test_setup.py     # 기존 Phase 1 테스트 (참고용)
 │   ├── legacy_test_loader.py    # 기존 Phase 2 테스트 (참고용)
 │   └── README.md            # ✅ 테스트 가이드
