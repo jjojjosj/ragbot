@@ -253,12 +253,63 @@ class VectorStoreManager:
             print_colored(f"검색 실패: {e}", "red")
             raise
 
-    def get_retriever(self, search_kwargs: Optional[dict] = None):
+    def max_marginal_relevance_search(
+        self,
+        query: str,
+        k: int = None,
+        fetch_k: int = None,
+        lambda_mult: float = 0.5,
+        filter: Optional[dict] = None,
+    ) -> List[Document]:
+        """
+        MMR(Maximal Marginal Relevance) 검색
+        관련성과 다양성을 균형있게 고려한 검색
+
+        Args:
+            query: 검색 쿼리
+            k: 반환할 문서 수 (기본값: Config.TOP_K_RESULTS)
+            fetch_k: 초기 검색할 문서 수 (기본값: k * 2)
+            lambda_mult: 다양성 가중치 (0~1, 기본값: 0.5)
+                       - 1에 가까울수록 관련성 중시
+                       - 0에 가까울수록 다양성 중시
+            filter: 메타데이터 필터
+
+        Returns:
+            List[Document]: 검색된 문서 리스트
+        """
+        if self.vectorstore is None:
+            raise ValueError("벡터 스토어가 초기화되지 않았습니다.")
+
+        k = k or Config.TOP_K_RESULTS
+        fetch_k = fetch_k or (k * 2)
+
+        try:
+            results = self.vectorstore.max_marginal_relevance_search(
+                query=query,
+                k=k,
+                fetch_k=fetch_k,
+                lambda_mult=lambda_mult,
+                filter=filter,
+            )
+            return results
+
+        except Exception as e:
+            print_colored(f"MMR 검색 실패: {e}", "red")
+            raise
+
+    def get_retriever(
+        self,
+        search_type: str = "similarity",
+        search_kwargs: Optional[dict] = None
+    ):
         """
         Retriever 객체 반환
 
         Args:
-            search_kwargs: 검색 파라미터 (예: {"k": 5})
+            search_type: 검색 타입 ("similarity" 또는 "mmr")
+            search_kwargs: 검색 파라미터
+                         - similarity: {"k": 5}
+                         - mmr: {"k": 5, "fetch_k": 10, "lambda_mult": 0.5}
 
         Returns:
             VectorStoreRetriever: Retriever 객체
@@ -269,7 +320,10 @@ class VectorStoreManager:
         if search_kwargs is None:
             search_kwargs = {"k": Config.TOP_K_RESULTS}
 
-        return self.vectorstore.as_retriever(search_kwargs=search_kwargs)
+        return self.vectorstore.as_retriever(
+            search_type=search_type,
+            search_kwargs=search_kwargs
+        )
 
     def delete_collection(self) -> None:
         """컬렉션 삭제"""

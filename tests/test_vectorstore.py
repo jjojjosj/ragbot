@@ -215,6 +215,53 @@ class TestSimilaritySearch:
             vectorstore_manager.similarity_search("test")
 
 
+class TestMMRSearch:
+    """MMR 검색 테스트"""
+
+    @pytest.mark.integration
+    def test_mmr_search(self, vectorstore_with_data):
+        """MMR 검색 기본 동작"""
+        results = vectorstore_with_data.max_marginal_relevance_search("RAG", k=2)
+
+        assert isinstance(results, list)
+        assert len(results) <= 2
+        assert all(isinstance(doc, Document) for doc in results)
+
+    @pytest.mark.integration
+    def test_mmr_search_with_lambda(self, vectorstore_with_data):
+        """MMR 검색 lambda_mult 파라미터 테스트"""
+        # lambda_mult=1.0 (관련성 중시)
+        results_relevance = vectorstore_with_data.max_marginal_relevance_search(
+            "LangChain", k=2, lambda_mult=1.0
+        )
+
+        # lambda_mult=0.0 (다양성 중시)
+        results_diversity = vectorstore_with_data.max_marginal_relevance_search(
+            "LangChain", k=2, lambda_mult=0.0
+        )
+
+        assert isinstance(results_relevance, list)
+        assert isinstance(results_diversity, list)
+        assert len(results_relevance) <= 2
+        assert len(results_diversity) <= 2
+
+    @pytest.mark.integration
+    def test_mmr_search_with_fetch_k(self, vectorstore_with_data):
+        """MMR 검색 fetch_k 파라미터 테스트"""
+        results = vectorstore_with_data.max_marginal_relevance_search(
+            "OpenAI", k=2, fetch_k=3
+        )
+
+        assert isinstance(results, list)
+        assert len(results) <= 2
+
+    @pytest.mark.integration
+    def test_mmr_search_without_vectorstore(self, vectorstore_manager):
+        """벡터 스토어 없이 MMR 검색 시도"""
+        with pytest.raises(ValueError, match="벡터 스토어가 초기화되지 않았습니다"):
+            vectorstore_manager.max_marginal_relevance_search("test")
+
+
 class TestRetriever:
     """Retriever 테스트"""
 
@@ -232,6 +279,28 @@ class TestRetriever:
         retriever = vectorstore_with_data.get_retriever(search_kwargs={"k": 2})
 
         assert retriever is not None
+
+    @pytest.mark.integration
+    def test_get_retriever_mmr(self, vectorstore_with_data):
+        """MMR 타입으로 Retriever 생성"""
+        retriever = vectorstore_with_data.get_retriever(
+            search_type="mmr",
+            search_kwargs={"k": 2, "fetch_k": 4, "lambda_mult": 0.5}
+        )
+
+        assert retriever is not None
+        assert hasattr(retriever, 'invoke')
+
+    @pytest.mark.integration
+    def test_get_retriever_similarity(self, vectorstore_with_data):
+        """Similarity 타입으로 Retriever 생성"""
+        retriever = vectorstore_with_data.get_retriever(
+            search_type="similarity",
+            search_kwargs={"k": 3}
+        )
+
+        assert retriever is not None
+        assert hasattr(retriever, 'invoke')
 
     @pytest.mark.integration
     def test_get_retriever_without_vectorstore(self, vectorstore_manager):

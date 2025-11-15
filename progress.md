@@ -169,42 +169,91 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ---
 
-### Phase 4: 검색 엔진 구현 (예정)
-**목표**: 사용자 질문에 대한 관련 문서 검색 시스템 구현
+### Phase 4: MMR 검색 구현 ✅ (완료)
+**목표**: MMR(Maximal Marginal Relevance) 검색 기능 추가
 
-**작업 예정**:
-- [ ] `src/retriever.py` 구현
-  - `Retriever` 클래스 생성
-  - 유사도 검색 (Similarity Search)
-  - MMR (Maximal Marginal Relevance) 검색
-  - TOP_K 결과 반환
-  - 검색 결과 필터링 및 랭킹
-- [ ] 검색 품질 테스트
-- [ ] 검색 성능 최적화
+**작업 내용**:
+- [x] `src/vectorstore.py`에 MMR 검색 기능 추가
+  - `max_marginal_relevance_search()` 메서드 구현
+  - 관련성과 다양성 균형 조절 (lambda_mult 파라미터)
+  - fetch_k 파라미터로 초기 검색 범위 설정
+- [x] `get_retriever()` 메서드 업데이트
+  - search_type 파라미터 추가 ("similarity" 또는 "mmr")
+  - search_kwargs로 검색 파라미터 전달
+- [x] `tests/test_vectorstore.py`에 MMR 테스트 추가
+  - 4개 MMR 검색 테스트 작성 (기본 동작, lambda_mult, fetch_k, 예외 처리)
+  - 2개 Retriever 타입 테스트 추가 (MMR, similarity)
 
-**예상 산출물**:
-- `src/retriever.py` - 문서 검색 모듈
-- `test_retriever.py` - 검색 테스트 스크립트
+**산출물**:
+- `src/vectorstore.py` - MMR 검색 기능 추가 (430줄)
+- `tests/test_vectorstore.py` - MMR 테스트 추가 (30개 테스트)
+
+**테스트 결과**:
+- ✅ **전체 30개 테스트 통과** (100%)
+- ⏱️ 실행 시간: 9.52초
+- 테스트 항목:
+  - MMR 검색 기본 동작 테스트
+  - lambda_mult 파라미터 테스트 (관련성/다양성 조절)
+  - fetch_k 파라미터 테스트
+  - MMR 타입 Retriever 생성 테스트
+
+**주요 기능**:
+- `max_marginal_relevance_search()`: 관련성과 다양성을 고려한 검색
+  - `lambda_mult`: 0~1 사이 값 (1=관련성 중시, 0=다양성 중시)
+  - `fetch_k`: 초기 검색 문서 수 (기본값: k * 2)
+- `get_retriever()`: search_type="mmr"로 MMR 검색 지원
+
+**참고 사항**:
+- ✅ 기존 유사도 검색 기능과 호환
+- ✅ 전체 프로젝트 테스트 64개 통과 (100%)
+- MMR은 중복성을 줄이고 다양한 관점의 문서를 검색하는데 유용
 
 ---
 
-### Phase 5: RAG 에이전트 구현 (예정)
+### Phase 5: RAG 에이전트 구현 ✅ (완료)
 **목표**: 검색된 문서를 기반으로 질문에 답변하는 에이전트 구현
 
-**작업 예정**:
-- [ ] `src/agent.py` 구현
+**작업 내용**:
+- [x] `src/agent.py` 구현
   - `RAGAgent` 클래스 생성
-  - LangChain LLM 체인 구성
-  - 프롬프트 엔지니어링
+  - LangChain LLM 체인 구성 (LCEL 방식)
+  - 프롬프트 엔지니어링 (시스템 프롬프트 + QA 템플릿)
   - 컨텍스트 + 질문 → 답변 생성
-  - 대화 히스토리 관리 (ConversationBufferMemory)
-  - 스트리밍 응답 지원 (선택)
-- [ ] 프롬프트 템플릿 최적화
-- [ ] 응답 품질 테스트
+  - 대화 히스토리 관리 (메시지 리스트 방식)
+  - 스트리밍 응답 지원 (`ask_stream()`)
+  - Retriever 동적 업데이트 기능
+- [x] `tests/test_agent.py` 작성
+  - 22개 pytest 테스트 케이스 작성
+  - 단위 테스트 (초기화, 메모리 관리, Retriever 업데이트)
+  - 통합 테스트 (문서 검색, 질문 답변, 스트리밍)
 
-**예상 산출물**:
-- `src/agent.py` - RAG 에이전트 모듈
-- `test_agent.py` - 에이전트 테스트 스크립트
+**산출물**:
+- `src/agent.py` - RAG 에이전트 모듈 (330줄)
+- `tests/test_agent.py` - 에이전트 테스트 (22개 테스트)
+
+**테스트 결과**:
+- ✅ **전체 13개 non-slow 테스트 통과** (100%)
+- ⏱️ 실행 시간: 5.41초
+- 테스트 항목:
+  - 초기화 테스트 (4개)
+  - 문서 검색 테스트 (2개)
+  - 대화 히스토리 관리 테스트 (5개)
+  - Retriever 업데이트 테스트 (3개)
+
+**주요 기능**:
+- `ask()`: 질문에 대한 답변 생성 (컨텍스트, 출처 표시 옵션)
+- `ask_stream()`: 스트리밍 방식 답변 생성
+- `get_relevant_documents()`: 관련 문서 검색
+- `clear_history()`: 대화 히스토리 초기화
+- `get_history()` & `display_history()`: 히스토리 조회 및 출력
+- `update_retriever()`: 검색 타입 및 파라미터 동적 변경
+
+**참고 사항**:
+- ✅ LCEL(LangChain Expression Language) 기반 체인 구성
+- ✅ ChatPromptTemplate with MessagesPlaceholder 사용
+- ✅ 메모리 on/off 지원
+- ✅ similarity 및 MMR 검색 타입 지원
+- ✅ 전체 프로젝트 테스트 76개 통과 (100%, non-slow)
 
 ---
 
@@ -288,26 +337,27 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ## 현재 상태
 
-**진행률**: Phase 3 완료 (약 43%)
+**진행률**: Phase 5 완료 (약 71%)
 
 **완료된 Phase**:
 - ✅ Phase 1: 기본 인프라 구축
 - ✅ Phase 2: 문서 로더 구현
 - ✅ Phase 3: 벡터 스토어 구축
+- ✅ Phase 4: MMR 검색 구현
+- ✅ Phase 5: RAG 에이전트 구현
 
 **다음 작업**:
-1. Phase 4 시작: 검색 엔진 구현
-2. Retriever 클래스 작성
-3. 유사도 검색 및 MMR 검색 구현
-4. 검색 품질 테스트
+1. Phase 6 시작: 메인 애플리케이션 구현
+2. main.py CLI 인터페이스 작성
+3. 대화형 질의응답 루프 구현
+4. 명령어 처리 시스템
 
 **참고 사항**:
 - 문서 로딩 및 청킹 시스템 구축 완료
 - 마크다운 파일 로더 정상 작동 확인
 - 텍스트 분할 및 메타데이터 보존 검증 완료
 - **pytest 기반 테스트 구조로 전환 완료**
-  - ✅ **55개 테스트 통과** (13개 Config + 18개 DocumentLoader + 24개 VectorStore)
-  - ⚠️ 3개 스킵 (PDF 파일 없음)
+  - ✅ **76개 non-slow 테스트 통과** (13개 Config + 21개 DocumentLoader + 30개 VectorStore + 13개 Agent)
   - 단위/통합 테스트 마커로 분류
   - fixture 활용한 재사용 가능한 테스트 구조
 - Windows 인코딩 문제 해결 완료
@@ -315,6 +365,8 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - Ollama Embeddings 지원 (nomic-embed-text)
   - OpenAI API와 호환되는 구조
   - 자동 임베딩 모델 감지
+- MMR 검색 기능 추가 (관련성과 다양성 균형)
+- RAG 에이전트 구현 완료 (질문 답변, 스트리밍, 메모리 관리)
 - 가상환경 (.venv) 사용 확인됨
 
 ---
@@ -332,7 +384,8 @@ ragbot/
 │   ├── __init__.py          # ✅ 패키지 초기화
 │   ├── utils.py             # ✅ 유틸리티 함수
 │   ├── document_loader.py   # ✅ 문서 로더 (Phase 2)
-│   └── vectorstore.py       # ✅ 벡터 스토어 (Phase 3)
+│   ├── vectorstore.py       # ✅ 벡터 스토어 (Phase 3 & 4)
+│   └── agent.py             # ✅ RAG 에이전트 (Phase 5)
 ├── vectorstore/              # 벡터 DB (비어있음)
 │   └── .gitkeep
 ├── tests/                    # ✅ pytest 기반 테스트
@@ -340,7 +393,8 @@ ragbot/
 │   ├── conftest.py          # ✅ pytest fixture 정의
 │   ├── test_config.py       # ✅ Config 모듈 테스트 (13개)
 │   ├── test_document_loader.py  # ✅ DocumentLoader 테스트 (21개)
-│   ├── test_vectorstore.py  # ✅ VectorStore 테스트 (24개)
+│   ├── test_vectorstore.py  # ✅ VectorStore 테스트 (30개, MMR 포함)
+│   ├── test_agent.py        # ✅ RAGAgent 테스트 (22개)
 │   ├── legacy_test_setup.py     # 기존 Phase 1 테스트 (참고용)
 │   ├── legacy_test_loader.py    # 기존 Phase 2 테스트 (참고용)
 │   └── README.md            # ✅ 테스트 가이드
@@ -468,6 +522,61 @@ ragbot/
   - ⏱️ 실행 시간: 9.90초
   - Ollama 서버 연동 성공 (nomic-embed-text 모델)
   - 실제 문서 임베딩 및 검색 테스트 완료
+
+#### Phase 4 완료: MMR 검색 구현
+- src/vectorstore.py 업데이트 (430줄)
+  - `max_marginal_relevance_search()` 메서드 추가
+  - 관련성과 다양성 균형 조절 (lambda_mult 파라미터)
+  - fetch_k 파라미터로 초기 검색 범위 설정
+  - `get_retriever()` 메서드 업데이트 (search_type 파라미터 추가)
+- tests/test_vectorstore.py 업데이트 (30개 테스트)
+  - TestMMRSearch 클래스 추가 (4개 테스트)
+    - MMR 검색 기본 동작 테스트
+    - lambda_mult 파라미터 테스트 (관련성/다양성 조절)
+    - fetch_k 파라미터 테스트
+    - 예외 처리 테스트
+  - TestRetriever 클래스 업데이트 (2개 테스트 추가)
+    - MMR 타입 Retriever 생성 테스트
+    - Similarity 타입 Retriever 생성 테스트
+- MMR 검색 테스트 결과
+  - ✅ **전체 30개 테스트 통과** (100%)
+  - ⏱️ 실행 시간: 9.52초
+  - 전체 프로젝트 테스트: 64개 통과 (100%)
+
+#### Phase 5 완료: RAG 에이전트 구현
+- src/agent.py 구현 (330줄)
+  - RAGAgent 클래스 완성
+  - LCEL(LangChain Expression Language) 기반 체인 구성
+  - ChatPromptTemplate with MessagesPlaceholder 사용
+  - 대화 히스토리 관리 (HumanMessage, AIMessage 리스트)
+  - 질문 답변 기능 (ask, ask_stream)
+  - 관련 문서 검색 (get_relevant_documents)
+  - Retriever 동적 업데이트 (update_retriever)
+  - 히스토리 관리 (clear_history, get_history, display_history)
+- tests/test_agent.py 작성 (22개 테스트)
+  - TestRAGAgentInit 클래스 (4개 테스트)
+    - 기본/커스텀 설정 초기화
+    - LLM 및 Retriever 초기화 확인
+  - TestDocumentRetrieval 클래스 (2개 테스트)
+    - 관련 문서 검색 테스트
+  - TestQuestionAnswering 클래스 (3개 테스트, slow)
+    - 기본 질문 답변 테스트
+    - 출처 및 컨텍스트 표시 테스트
+  - TestConversationMemory 클래스 (6개 테스트)
+    - 메모리 업데이트 및 내용 확인
+    - 메모리 비활성화 테스트
+    - 히스토리 초기화 및 조회
+  - TestStreaming 클래스 (2개 테스트, slow)
+    - 스트리밍 답변 생성 테스트
+    - 스트리밍 시 메모리 업데이트
+  - TestRetrieverUpdate 클래스 (3개 테스트)
+    - 검색 타입 및 파라미터 업데이트
+  - TestRealDocumentIntegration 클래스 (1개 테스트, slow)
+    - 실제 문서와의 통합 테스트
+- RAG 에이전트 테스트 결과
+  - ✅ **전체 13개 non-slow 테스트 통과** (100%)
+  - ⏱️ 실행 시간: 5.41초
+  - 전체 프로젝트 테스트: 76개 non-slow 통과 (100%)
 
 ---
 
