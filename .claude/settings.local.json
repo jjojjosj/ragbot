@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir:*)",
+      "Bash(python test_setup.py:*)",
+      "Bash(python test_loader.py:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
