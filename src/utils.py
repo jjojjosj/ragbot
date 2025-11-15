@@ -104,7 +104,7 @@ def validate_api_key(api_key: Optional[str]) -> bool:
     return True
 
 
-def print_colored(message: str, color: str = "white", bold: bool = False) -> None:
+def print_colored(message: str, color: str = "white", bold: bool = False, end: str = "\n") -> None:
     """
     터미널에 색상 출력
 
@@ -112,6 +112,7 @@ def print_colored(message: str, color: str = "white", bold: bool = False) -> Non
         message: 출력할 메시지
         color: 색상 (red, green, yellow, blue, magenta, cyan, white)
         bold: 굵게 표시 여부
+        end: 줄 끝 문자 (기본값: "\n")
     """
     color_map = {
         "red": Fore.RED,
@@ -126,7 +127,7 @@ def print_colored(message: str, color: str = "white", bold: bool = False) -> Non
     color_code = color_map.get(color.lower(), Fore.WHITE)
     style = Style.BRIGHT if bold else ""
 
-    print(f"{style}{color_code}{message}{Style.RESET_ALL}")
+    print(f"{style}{color_code}{message}{Style.RESET_ALL}", end=end)
 
 
 def format_docs(docs: List) -> str:
