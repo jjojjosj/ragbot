@@ -364,7 +364,48 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
     - 대체 쿼리 최대 개수 제한 테스트
   - Pydantic 모델 mocking 이슈 해결
   - ✅ **10개 non-slow 테스트 통과** (100%)
-  - 전체 프로젝트 테스트: **87개 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query)
+
+- [x] main.py 테스트 코드 작성 ✅ (신규)
+  - `tests/test_main.py` 구현 (569줄)
+  - TestRAGBotAppInit 클래스 (4개 테스트)
+    - 기본/커스텀 파라미터 초기화 테스트
+    - Config.validate() 호출 확인
+    - 잘못된 설정 에러 처리
+  - TestQuestionAnswering 클래스 (4개 테스트)
+    - 스트리밍/비스트리밍 질의응답
+    - 에이전트 없이 질문 시 에러 처리
+    - 예외 발생 처리
+  - TestSearchFunctionality 클래스 (4개 테스트)
+    - 검색 결과 있음/없음 케이스
+    - 에이전트 없이 검색 시 에러 처리
+    - 검색 예외 처리
+  - TestCLICommands 클래스 (12개 테스트)
+    - 9개 CLI 명령어 처리 테스트 (/help, /quit, /clear, /history, /stats, /reload, /search, /memory, /search-type)
+    - 인자 있음/없음 케이스
+    - 잘못된 인자 처리
+  - TestHistoryAndMemory 클래스 (4개 테스트)
+    - 히스토리 초기화/표시
+    - 에이전트 없이 처리 시 에러 처리
+  - TestStatistics 클래스 (3개 테스트)
+    - 통계 표시
+    - 질문/검색 통계 추적
+  - TestDocumentReload 클래스 (2개 테스트)
+    - 문서 재로드
+    - 재로드 중 에러 처리
+  - TestSearchTypeUpdate 클래스 (4개 테스트)
+    - 검색 타입 변경 (similarity, mmr)
+    - 잘못된 검색 타입 처리
+  - TestIntegrationScenarios 클래스 (3개 테스트)
+    - 전체 대화 플로우
+    - 메모리 토글 플로우
+    - 검색 타입 전환 플로우
+  - TestCommandParsing 클래스 (2개 테스트)
+    - 따옴표로 묶인 인자 파싱
+    - 여러 인자 파싱
+  - ✅ **42개 테스트 통과** (100%)
+  - test_main_manual.py 삭제 (pytest 기반으로 대체)
+  - tests/test_agent.py 수정 (retriever → base_retriever)
+  - **전체 프로젝트 테스트: 129개 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query + 42 Main)
 
 - [x] README.md 문서화 완료 ✅
   - 전체 문서 재작성 (318줄)
@@ -378,19 +419,30 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - 설치 방법 (uv 패키지 매니저 사용)
   - 사용 방법 및 예시
   - 기술 스택 상세 설명
-  - 테스트 현황 (87개 테스트)
+  - 테스트 현황 업데이트 (129개 테스트)
   - 문제 해결 FAQ 섹션
   - 참고 자료 링크
 
+- [x] API 문서 작성 ✅ (신규)
+  - `docs/API.md` 작성 (약 850줄)
+  - Config 모듈 API 레퍼런스
+  - DocumentLoader 모듈 API 레퍼런스
+  - VectorStoreManager 모듈 API 레퍼런스
+  - RAGAgent 모듈 API 레퍼런스
+  - RAGBotApp 모듈 API 레퍼런스
+  - Utils 모듈 API 레퍼런스
+  - 모든 클래스, 메서드, 파라미터 상세 설명
+  - 사용 예시 및 에러 처리 가이드
+  - `docs/ARCHITECTURE.md` 작성 (약 550줄)
+  - 전체 시스템 아키텍처 다이어그램
+  - 컴포넌트 설명 및 데이터 플로우
+  - Multi-Query Retrieval 아키텍처
+  - 초기화/질의응답/검색 플로우
+  - 기술 스택 및 성능 최적화 방안
+  - 확장성 및 보안 고려사항
+  - README.md에 문서 링크 추가
+
 **작업 예정**:
-- [ ] main.py 테스트 코드 작성
-  - RAGBotApp 클래스 테스트
-  - CLI 명령어 처리 테스트
-  - 통합 시나리오 테스트
-- [ ] API 문서 작성
-  - 각 모듈별 docstring 완성도 검토
-  - 아키텍처 다이어그램 추가
-  - 사용 예시 확장
 - [ ] 성능 최적화
   - 캐싱 메커니즘 구현
   - 배치 처리 개선
@@ -408,13 +460,15 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 **완료된 산출물**:
 - `tests/test_multi_query.py` - Multi-Query Retrieval 테스트 (11개 테스트)
+- `tests/test_main.py` - RAGBotApp 테스트 (42개 테스트)
 - `README.md` - 완전한 사용자 가이드 및 프로젝트 문서
-- 전체 테스트 통과율: **87개 테스트 100% 통과**
+- `docs/API.md` - 전체 API 레퍼런스 문서 (850줄)
+- `docs/ARCHITECTURE.md` - 시스템 아키텍처 문서 (550줄)
+- 전체 테스트 통과율: **129개 non-slow 테스트 100% 통과**
 
 **예정된 산출물**:
-- `tests/test_main.py` - 메인 애플리케이션 테스트
-- `docs/` - 상세 API 문서
 - 성능 벤치마크 리포트
+- 코드 커버리지 리포트
 
 ---
 
@@ -444,7 +498,7 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ## 현재 상태
 
-**진행률**: Phase 7 진행 중 (약 90%)
+**진행률**: Phase 7 진행 중 (약 96%)
 
 **완료된 Phase**:
 - ✅ Phase 1: 기본 인프라 구축
@@ -455,25 +509,26 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - ✅ Phase 6: 메인 애플리케이션 구현
 - 🔄 Phase 7: 고도화 및 최적화 (진행 중)
   - ✅ Multi-Query Retrieval 테스트 완료
+  - ✅ main.py 테스트 코드 작성 완료
   - ✅ README.md 문서화 완료
-  - ⏳ main.py 테스트 코드 작성 예정
-  - ⏳ API 문서 작성 예정
+  - ✅ API 문서 작성 완료
+  - ⏳ 코드 커버리지 측정 예정
 
 **다음 작업**:
-1. main.py 테스트 코드 작성
-2. API 문서 및 docstring 완성
-3. 성능 최적화 (캐싱, 배치 처리)
-4. 코드 커버리지 측정
+1. 코드 커버리지 측정 (pytest-cov)
+2. 성능 최적화 (선택적)
+3. 추가 기능 구현 (선택적)
 
 **참고 사항**:
 - 문서 로딩 및 청킹 시스템 구축 완료
 - 마크다운 파일 로더 정상 작동 확인
 - 텍스트 분할 및 메타데이터 보존 검증 완료
 - **pytest 기반 테스트 구조로 전환 완료**
-  - ✅ **87개 non-slow 테스트 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query)
+  - ✅ **129개 non-slow 테스트 통과** (13 Config + 21 DocumentLoader + 30 VectorStore + 13 Agent + 10 Multi-query + 42 Main)
   - 단위/통합 테스트 마커로 분류
   - fixture 활용한 재사용 가능한 테스트 구조
   - Pydantic 모델 mocking 이슈 해결
+  - Mock을 활용한 RAGBotApp 테스트
 - Windows 인코딩 문제 해결 완료
 - 로컬 LLM (Ollama) 연동 완료
   - Ollama Embeddings 지원 (nomic-embed-text)
@@ -504,6 +559,9 @@ ragbot/
 │   └── agent.py             # ✅ RAG 에이전트 (Phase 5)
 ├── vectorstore/              # 벡터 DB (비어있음)
 │   └── .gitkeep
+├── docs/                     # ✅ API 문서
+│   ├── API.md               # ✅ 전체 API 레퍼런스 (850줄)
+│   └── ARCHITECTURE.md      # ✅ 시스템 아키텍처 (550줄)
 ├── tests/                    # ✅ pytest 기반 테스트
 │   ├── __init__.py
 │   ├── conftest.py          # ✅ pytest fixture 정의
@@ -512,6 +570,7 @@ ragbot/
 │   ├── test_vectorstore.py  # ✅ VectorStore 테스트 (30개, MMR 포함)
 │   ├── test_agent.py        # ✅ RAGAgent 테스트 (13개 non-slow)
 │   ├── test_multi_query.py  # ✅ Multi-Query Retrieval 테스트 (10개 non-slow)
+│   ├── test_main.py         # ✅ RAGBotApp 테스트 (42개)
 │   ├── legacy_test_setup.py     # 기존 Phase 1 테스트 (참고용)
 │   ├── legacy_test_loader.py    # 기존 Phase 2 테스트 (참고용)
 │   └── README.md            # ✅ 테스트 가이드

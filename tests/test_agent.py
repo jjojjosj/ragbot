@@ -75,7 +75,7 @@ class TestRAGAgentInit:
         assert agent.search_type == "similarity"
         assert agent.use_memory is True
         assert agent.llm is not None
-        assert agent.retriever is not None
+        assert agent.base_retriever is not None
         assert agent.chain is not None
         assert len(agent.chat_history) == 0
 
@@ -106,8 +106,8 @@ class TestRAGAgentInit:
     @pytest.mark.unit
     def test_retriever_initialization(self, rag_agent):
         """Retriever 초기화 확인"""
-        assert rag_agent.retriever is not None
-        assert hasattr(rag_agent.retriever, 'invoke')
+        assert rag_agent.base_retriever is not None
+        assert hasattr(rag_agent.base_retriever, 'invoke')
 
 
 class TestDocumentRetrieval:

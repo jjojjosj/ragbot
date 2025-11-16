@@ -288,7 +288,8 @@ pytest -m integration
 - ✅ VectorStore: 30개
 - ✅ Agent: 13개
 - ✅ Multi-query: 10개
-- **총 87개 테스트 통과**
+- ✅ Main (RAGBotApp): 42개
+- **총 129개 테스트 통과** (non-slow)
 
 ## 문제 해결
 
@@ -309,9 +310,14 @@ MIT License
 
 이슈 및 풀 리퀘스트는 언제나 환영합니다!
 
+## 문서
+
+- **[API 문서](docs/API.md)**: 전체 API 레퍼런스
+- **[아키텍처 문서](docs/ARCHITECTURE.md)**: 시스템 아키텍처 및 설계
+- **[개발 진행 상황](progress.md)**: 상세한 개발 기록
+
 ## 참고 자료
 
 - [LangChain 공식 문서](https://python.langchain.com/)
 - [Ollama 공식 사이트](https://ollama.ai/)
 - [ChromaDB 문서](https://docs.trychroma.com/)
-- `progress.md`: 상세한 개발 진행 상황
