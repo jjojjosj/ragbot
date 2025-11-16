@@ -55,3 +55,6 @@ data/
 .coverage
 htmlcov/
 .pytest_cache/
+
+# PDF
+*.pdf

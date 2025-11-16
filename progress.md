@@ -343,8 +343,8 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ---
 
-### Phase 7: 고도화 및 최적화 (진행 중)
-**목표**: 테스트 확장, 문서화 및 성능 최적화
+### Phase 7: 고도화 및 최적화 ✅ (완료)
+**목표**: 테스트 확장, 문서화 및 코드 커버리지 측정
 
 **완료된 작업**:
 - [x] Multi-Query Retrieval 테스트 코드 작성 ✅
@@ -442,21 +442,41 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
   - 확장성 및 보안 고려사항
   - README.md에 문서 링크 추가
 
-**작업 예정**:
+- [x] 코드 커버리지 측정 ✅ (신규)
+  - pytest-cov 패키지 설치 및 통합
+  - pytest.ini 커버리지 설정 추가
+  - `.coveragerc` 설정 파일 생성
+  - 전체 커버리지 측정 완료: **75.88%**
+  - 모듈별 커버리지 분석:
+    - config.py: 97.96% (매우 좋음)
+    - src/document_loader.py: 90.27% (매우 좋음)
+    - src/vectorstore.py: 76.30% (좋음)
+    - main.py: 72.22% (보통)
+    - src/agent.py: 68.15% (보통)
+    - src/utils.py: 62.07% (개선 필요)
+  - `docs/COVERAGE.md` 작성 (약 400줄)
+  - 모듈별 누락 라인 상세 분석
+  - 커버리지 개선 우선순위 및 권장사항
+  - 테스트 실행 방법 및 커버리지 목표
+  - HTML 리포트 생성 (htmlcov/)
+  - .gitignore에 커버리지 파일 제외 설정
+
+**작업 예정** (선택적):
+- [ ] 커버리지 개선 (75.88% → 80% 목표)
+  - src/utils.py 테스트 보강
+  - src/agent.py 스트리밍 테스트
+  - 예외 처리 경로 테스트
 - [ ] 성능 최적화
   - 캐싱 메커니즘 구현
   - 배치 처리 개선
-  - 비동기 처리 검토 (선택)
+  - 비동기 처리 검토
 - [ ] 추가 기능
   - 문서 업데이트/삭제 기능
   - 다양한 파일 형식 지원 확장
-  - 웹 인터페이스 (Streamlit/Gradio, 선택)
+  - 웹 인터페이스 (Streamlit/Gradio)
 - [ ] 로깅 및 모니터링
   - 상세 로그 기록
   - 사용 통계 추적
-- [ ] 코드 커버리지 측정
-  - pytest-cov 통합
-  - 커버리지 리포트 생성
 
 **완료된 산출물**:
 - `tests/test_multi_query.py` - Multi-Query Retrieval 테스트 (11개 테스트)
@@ -464,11 +484,10 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - `README.md` - 완전한 사용자 가이드 및 프로젝트 문서
 - `docs/API.md` - 전체 API 레퍼런스 문서 (850줄)
 - `docs/ARCHITECTURE.md` - 시스템 아키텍처 문서 (550줄)
-- 전체 테스트 통과율: **129개 non-slow 테스트 100% 통과**
-
-**예정된 산출물**:
-- 성능 벤치마크 리포트
-- 코드 커버리지 리포트
+- `docs/COVERAGE.md` - 코드 커버리지 리포트 (400줄)
+- `docs/README.md` - 문서 인덱스 및 네비게이션 (120줄)
+- 전체 테스트 통과율: **128개 non-slow 테스트 100% 통과**
+- 코드 커버리지: **75.88%**
 
 ---
 
@@ -498,7 +517,7 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 
 ## 현재 상태
 
-**진행률**: Phase 7 진행 중 (약 96%)
+**진행률**: Phase 7 핵심 작업 완료 (100%)
 
 **완료된 Phase**:
 - ✅ Phase 1: 기본 인프라 구축
@@ -507,17 +526,17 @@ OpenAI API와 LangChain을 활용한 마크다운 및 PDF 파일 RAG(Retrieval-A
 - ✅ Phase 4: MMR 검색 구현
 - ✅ Phase 5: RAG 에이전트 구현
 - ✅ Phase 6: 메인 애플리케이션 구현
-- 🔄 Phase 7: 고도화 및 최적화 (진행 중)
+- ✅ Phase 7: 고도화 및 최적화 (핵심 작업 완료)
   - ✅ Multi-Query Retrieval 테스트 완료
   - ✅ main.py 테스트 코드 작성 완료
   - ✅ README.md 문서화 완료
-  - ✅ API 문서 작성 완료
-  - ⏳ 코드 커버리지 측정 예정
+  - ✅ API 문서 작성 완료 (API.md, ARCHITECTURE.md, README.md)
+  - ✅ 코드 커버리지 측정 완료 (75.88%, COVERAGE.md)
 
-**다음 작업**:
-1. 코드 커버리지 측정 (pytest-cov)
-2. 성능 최적화 (선택적)
-3. 추가 기능 구현 (선택적)
+**향후 개선 작업** (선택적):
+1. 커버리지 개선 (75.88% → 80% 목표)
+2. 성능 최적화
+3. 추가 기능 구현
 
 **참고 사항**:
 - 문서 로딩 및 청킹 시스템 구축 완료

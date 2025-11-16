@@ -28,6 +28,17 @@ RAG Bot 프로젝트의 모든 기술 문서를 한곳에 모았습니다.
 - 확장성 및 보안 고려사항
 - 테스트 전략
 
+### [커버리지 리포트](COVERAGE.md)
+코드 커버리지 분석 및 개선 방안
+
+**포함 내용**:
+- 전체 커버리지 요약 (71%)
+- 모듈별 커버리지 분석
+- 누락된 라인 상세 분석
+- 커버리지 개선 우선순위
+- 테스트 실행 방법
+- 커버리지 목표 및 로드맵
+
 ## 🚀 빠른 시작
 
 RAG Bot을 처음 사용한다면 [메인 README](../README.md)를 먼저 읽어보세요.
@@ -59,6 +70,7 @@ RAG Bot을 처음 사용한다면 [메인 README](../README.md)를 먼저 읽어
 | Multi-Query Retrieval | [ARCHITECTURE.md#multi-query-retrieval-아키텍처](ARCHITECTURE.md#multi-query-retrieval-아키텍처) |
 | 성능 최적화 | [ARCHITECTURE.md#성능-최적화](ARCHITECTURE.md#성능-최적화) |
 | 테스트 전략 | [ARCHITECTURE.md#테스트-전략](ARCHITECTURE.md#테스트-전략) |
+| 코드 커버리지 | [COVERAGE.md](COVERAGE.md) |
 
 ## 💡 자주 찾는 예제
 

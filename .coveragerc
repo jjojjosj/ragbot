@@ -1,0 +1,39 @@
+[run]
+source = src, config, main
+omit =
+    # 테스트 파일 제외
+    tests/*
+    # 레거시 테스트 제외
+    tests/legacy_*
+    # 가상환경 제외
+    .venv/*
+    */site-packages/*
+    # __init__ 파일
+    */__init__.py
+
+[report]
+# 리포트 설정
+precision = 2
+show_missing = True
+skip_covered = False
+
+# 제외할 라인 패턴
+exclude_lines =
+    # 표준 제외 패턴
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    @abstractmethod
+    @abc.abstractmethod
+    # 타입 체크
+    if typing.TYPE_CHECKING:
+    # 디버깅 코드
+    if settings.DEBUG:
+
+[html]
+# HTML 리포트 설정
+directory = htmlcov
+title = RAG Bot Coverage Report

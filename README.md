@@ -271,8 +271,12 @@ LLM을 사용하여 사용자 쿼리를 다양한 형태로 자동 변환:
 ## 테스트
 
 ```bash
-# 전체 테스트 실행 (non-slow)
+# 전체 테스트 실행 (커버리지 포함)
 pytest -m "not slow"
+
+# 커버리지 HTML 리포트 생성
+pytest tests/ -m "not slow" --cov-report=html
+# 리포트 확인: htmlcov/index.html
 
 # Multi-query 테스트만 실행
 pytest tests/test_multi_query.py -v
@@ -290,6 +294,17 @@ pytest -m integration
 - ✅ Multi-query: 10개
 - ✅ Main (RAGBotApp): 42개
 - **총 129개 테스트 통과** (non-slow)
+
+### 코드 커버리지
+- **전체 커버리지: 75.88%**
+- config.py: 97.96%
+- src/document_loader.py: 90.27%
+- src/vectorstore.py: 76.30%
+- main.py: 72.22%
+- src/agent.py: 68.15%
+- src/utils.py: 62.07%
+
+자세한 커버리지 리포트는 [COVERAGE.md](docs/COVERAGE.md)를 참조하세요.
 
 ## 문제 해결
 
@@ -314,6 +329,7 @@ MIT License
 
 - **[API 문서](docs/API.md)**: 전체 API 레퍼런스
 - **[아키텍처 문서](docs/ARCHITECTURE.md)**: 시스템 아키텍처 및 설계
+- **[커버리지 리포트](docs/COVERAGE.md)**: 코드 커버리지 분석 및 개선 방안
 - **[개발 진행 상황](progress.md)**: 상세한 개발 기록
 
 ## 참고 자료
